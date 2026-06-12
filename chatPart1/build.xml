@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="chatPart1" default="default" basedir=".">
+    <description>Builds, tests, and runs the project chatPart1.</description>
+    
+    <property name="src.dir" location="src"/>
+    <property name="test.src.dir" location="test"/>
+    <property name="build.dir" location="build"/>
+    <property name="build.classes.dir" location="${build.dir}/classes"/>
+    <property name="build.test.classes.dir" location="${build.dir}/test/classes"/>
+    <property name="dist.dir" location="dist"/>
+    <property name="dist.jar" location="${dist.dir}/chatPart1.jar"/>
+    
+    <!-- Initialize build directories -->
+    <target name="-pre-init">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${build.classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Clean up build and dist -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+    </target>
+    
+    <!-- Compile main source code -->
+    <target name="compile" depends="-pre-init">
+        <javac srcdir="${src.dir}" destdir="${build.classes.dir}" 
+               includeantruntime="false" debug="true"/>
+    </target>
+    
+    <!-- Compile test code -->
+    <target name="compile-tests" depends="compile">
+        <mkdir dir="${build.test.classes.dir}"/>
+        <javac srcdir="${test.src.dir}" destdir="${build.test.classes.dir}"
+               includeantruntime="false" debug="true">
+            <classpath>
+                <pathelement location="${build.classes.dir}"/>
+                <fileset dir="lib" includes="*.jar"/>
+            </classpath>
+        </javac>
+    </target>
+    
+    <!-- Create JAR file -->
+    <target name="jar" depends="compile">
+        <jar destfile="${dist.jar}" basedir="${build.classes.dir}">
+            <manifest>
+                <attribute name="Main-Class" value="chatpart1.ChatPart1"/>
+            </manifest>
+        </jar>
+    </target>
+    
+    <!-- Run tests -->
+    <target name="test" depends="compile-tests">
+        <junitlauncher>
+            <classpath>
+                <pathelement location="${build.classes.dir}"/>
+                <pathelement location="${build.test.classes.dir}"/>
+                <fileset dir="lib" includes="*.jar"/>
+            </classpath>
+            <testclasses outputdir="${build.dir}/test-results">
+                <fileset dir="${build.test.classes.dir}" includes="**/*Test.class"/>
+            </testclasses>
+        </junitlauncher>
+    </target>
+    
+    <!-- Run the main application -->
+    <target name="run" depends="compile">
+        <java classname="chatpart1.ChatPart1" fork="true">
+            <classpath path="${build.classes.dir}"/>
+        </java>
+    </target>
+    
+    <!-- Default target -->
+    <target name="default" depends="jar"/>
+</project>
